@@ -1,11 +1,18 @@
 import { TESTIMONIALS } from '../data/symposiumData';
+import { useRevealOnScroll } from '../hooks/useRevealOnScroll';
 
 export function TestimonialsSection() {
+  const { ref, revealed } = useRevealOnScroll<HTMLDivElement>(0.15);
   const marqueeItems = [...TESTIMONIALS, ...TESTIMONIALS];
 
   return (
     <section id="testimonials" className="relative z-10 overflow-hidden py-12 sm:py-16">
-      <div className="mx-auto max-w-5xl px-4 text-center sm:px-6">
+      <div
+        ref={ref}
+        className={`scroll-reveal mx-auto max-w-5xl px-4 text-center sm:px-6 ${
+          revealed ? 'is-revealed' : ''
+        }`}
+      >
         <p className="font-mono text-[11px] tracking-[0.22em] text-[#E2AF56]">
           TESTIMONIALS
         </p>
@@ -29,7 +36,7 @@ export function TestimonialsSection() {
             <article
               key={`${item.id}-${idx}`}
               aria-hidden={idx >= TESTIMONIALS.length}
-              className="armor-panel armor-chamfer flex w-[285px] shrink-0 flex-col justify-between p-5 transition-colors hover:border-[#E2AF56]/40 sm:w-[345px] sm:p-6"
+              className="armor-panel armor-chamfer flex w-[258px] shrink-0 flex-col justify-between p-4 transition-colors hover:border-[#E2AF56]/40 sm:w-[340px] sm:p-6"
             >
               <blockquote className="text-sm leading-relaxed text-[#E4E4E7]">
                 “{item.quote}”

@@ -36,10 +36,10 @@ export const ASSETS = {
 export const GALLERY_SLIDES: GallerySlide[] = [
   {
     id: 'gal-01',
-    title: 'Wireframe Hologram',
-    edition: 'CAD Schematic',
-    imageUrl: ASSETS.hologramArmorBust,
-    alt: 'Ice-white wireframe 3D hologram bust of armored helmet and glowing chest reactor',
+    title: 'Arc Workshop',
+    edition: 'Inspiria Archive',
+    imageUrl: ASSETS.starkWorkshopHero,
+    alt: 'Dark engineering workshop lit by a warm glowing arc workbench',
   },
   {
     id: 'gal-02',

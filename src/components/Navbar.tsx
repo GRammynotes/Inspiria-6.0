@@ -98,7 +98,7 @@ export function Navbar({
               <button
                 type="button"
                 onClick={onOpenRegister}
-                className="rounded-lg border border-[#E2AF56]/75 bg-[#E2AF56]/14 px-4 py-1.5 font-mono text-[11px] font-medium tracking-[0.12em] text-[#F4F4F5] transition-colors duration-200 hover:bg-[#E2AF56] hover:text-[#060709] whitespace-nowrap shrink-0 cursor-pointer"
+                className="btn-sheen rounded-lg border border-[#E2AF56]/75 bg-[#E2AF56]/14 px-4 py-1.5 font-mono text-[11px] font-medium tracking-[0.12em] text-[#F4F4F5] transition-colors duration-200 hover:bg-[#E2AF56] hover:text-[#060709] active:bg-[#E2AF56] active:text-[#060709] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 REGISTER
               </button>
@@ -108,7 +108,7 @@ export function Navbar({
                 aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
                 aria-expanded={mobileOpen}
                 onClick={() => setMobileOpen((prev) => !prev)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#A1A1AA] hover:text-[#F4F4F5] md:hidden cursor-pointer"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-transparent text-[#D4D4D8] active:border-[#E2AF56]/40 active:bg-white/[0.06] active:text-[#E2AF56] hover:text-[#F4F4F5] md:hidden cursor-pointer"
               >
                 {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
               </button>
@@ -127,22 +127,35 @@ export function Navbar({
         {mobileOpen && (
           <nav
             aria-label="Mobile navigation"
-            className="armor-panel mt-2 flex flex-col gap-1 rounded-xl p-2 md:hidden"
+            className="mobile-menu-enter armor-panel mt-2 flex flex-col gap-1 rounded-xl p-2 md:hidden"
           >
-            {NAV_LINKS.map((link) => (
-              <button
-                key={link.id}
-                type="button"
-                onClick={() => handleLinkClick(link.id)}
-                className={`flex h-10 items-center rounded-lg px-4 text-left font-mono text-xs tracking-wider cursor-pointer ${
-                  activeSection === link.id
-                    ? 'bg-white/[0.06] text-[#E2AF56]'
-                    : 'text-[#A1A1AA] hover:bg-white/[0.04] hover:text-[#F4F4F5]'
-                }`}
-              >
-                {link.label}
-              </button>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const isActive = activeSection === link.id;
+              return (
+                <button
+                  key={link.id}
+                  type="button"
+                  onClick={() => handleLinkClick(link.id)}
+                  className={`flex h-11 items-center justify-between rounded-lg px-4 text-left font-mono text-xs tracking-wider active:bg-white/[0.08] cursor-pointer ${
+                    isActive
+                      ? link.id === 'finale'
+                        ? 'bg-[#10B981]/12 text-[#10B981]'
+                        : 'bg-[#E2AF56]/12 text-[#E2AF56]'
+                      : 'text-[#D4D4D8] hover:bg-white/[0.04] hover:text-[#F4F4F5]'
+                  }`}
+                >
+                  <span>{link.label}</span>
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        link.id === 'finale' ? 'bg-[#10B981]' : 'bg-[#E2AF56]'
+                      }`}
+                    />
+                  )}
+                </button>
+              );
+            })}
           </nav>
         )}
       </div>

@@ -8,11 +8,13 @@ import { ArmorHudBackdrop } from './components/ArmorHudBackdrop';
 import { BackToTop } from './components/BackToTop';
 import { DoomsdayMaskReveal } from './components/DoomsdayMaskReveal';
 import { Footer } from './components/Footer';
+import { HoloProjectionStage } from './components/HoloProjectionStage';
 import { MobileOrientationPrompt } from './components/MobileOrientationPrompt';
 import { Navbar } from './components/Navbar';
 import { RegistrationModal } from './components/RegistrationModal';
 import { SuitUpStoryStage } from './components/SuitUpStoryStage';
 import { SymposiumHub, type HubTab } from './components/SymposiumHub';
+import { TapPulseOverlay } from './components/TapPulseOverlay';
 import { TestimonialsSection } from './components/TestimonialsSection';
 import { usePassStorage } from './hooks/usePassStorage';
 
@@ -56,6 +58,7 @@ export default function App() {
   return (
     <div className="relative min-h-screen bg-[#060709] text-[#F4F4F5]">
       <ArmorHudBackdrop />
+      <TapPulseOverlay />
 
       <Navbar
         activeSection={activeSection}
@@ -70,6 +73,8 @@ export default function App() {
         />
 
         <SymposiumHub activeTab={activeTab} onTabChange={setActiveTab} />
+
+        <HoloProjectionStage sectionId="hologram" />
 
         <TestimonialsSection />
 

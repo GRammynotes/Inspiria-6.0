@@ -32,6 +32,7 @@
     color: var(--text-primary);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
@@ -42,6 +43,27 @@
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
+  }
+
+  button,
+  a,
+  [role="button"],
+  [role="tab"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 180ms ease,
+      background-color 180ms ease,
+      border-color 180ms ease,
+      opacity 180ms ease;
+  }
+
+  button:active:not(:disabled),
+  a:active,
+  [role="button"]:active,
+  [role="tab"]:active {
+    transform: scale(0.95);
   }
 
   button:focus-visible,
@@ -174,7 +196,7 @@
 .testimonial-track {
   display: flex;
   width: max-content;
-  animation: marqueeDrift 38s linear infinite;
+  animation: marqueeDrift 30s linear infinite;
   will-change: transform;
 }
 
@@ -198,10 +220,304 @@
   animation: fadeInPanel 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Zero-DOM-node faint hex texture background */
-.nano-hex-bg {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='48' viewBox='0 0 56 48'%3E%3Cpolygon points='14,0 42,0 56,24 42,48 14,48 0,24' fill='none' stroke='rgba(200,220,232,0.055)' stroke-width='0.8'/%3E%3C/svg%3E");
-  background-size: 56px 48px;
+/* Standalone Hologram Projection Stage animations */
+@keyframes holoFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -7px, 0); }
+}
+
+.holo-float {
+  animation: holoFloat 4.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes holoScanLine {
+  0% { transform: translate3d(0, -10%, 0); opacity: 0; }
+  12% { opacity: 0.9; }
+  88% { opacity: 0.9; }
+  100% { transform: translate3d(0, 195px, 0); opacity: 0; }
+}
+
+.holo-scan-line {
+  animation: holoScanLine 3.6s linear infinite;
+  will-change: transform, opacity;
+}
+
+/* 3D Frosted Optical Glass Pane (lightweight gradient + specular edge, zero heavy blur stacking) */
+.holo-glass-pane {
+  background: linear-gradient(
+    145deg,
+    rgba(214, 240, 252, 0.14) 0%,
+    rgba(16, 22, 32, 0.58) 42%,
+    rgba(8, 12, 18, 0.72) 72%,
+    rgba(226, 175, 86, 0.1) 100%
+  );
+  border: 1px solid rgba(200, 220, 232, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(226, 175, 86, 0.22),
+    0 18px 40px rgba(0, 0, 0, 0.52),
+    0 0 28px rgba(186, 230, 253, 0.12);
+}
+
+/* Moving diagonal specular light sweep across glass panes */
+@keyframes holoGlassSweep {
+  0%, 18% { transform: translate3d(-150%, 0, 0) skewX(-24deg); opacity: 0; }
+  30% { opacity: 0.72; }
+  58% { transform: translate3d(420%, 0, 0) skewX(-24deg); opacity: 0; }
+  100% { transform: translate3d(420%, 0, 0) skewX(-24deg); opacity: 0; }
+}
+
+.holo-glass-sweep {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.18) 45%,
+    rgba(230, 244, 250, 0.34) 52%,
+    transparent 100%
+  );
+  animation: holoGlassSweep 5.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+/* 3D tilted orbital gyro rings inside hologram emblem */
+@keyframes holoOrbitA {
+  from { transform: rotateX(68deg) rotateY(-22deg) rotateZ(0deg); }
+  to { transform: rotateX(68deg) rotateY(-22deg) rotateZ(360deg); }
+}
+
+@keyframes holoOrbitB {
+  from { transform: rotateX(64deg) rotateY(32deg) rotateZ(360deg); }
+  to { transform: rotateX(64deg) rotateY(32deg) rotateZ(0deg); }
+}
+
+.holo-orbit-a {
+  animation: holoOrbitA 9s linear infinite;
+  will-change: transform;
+}
+
+.holo-orbit-b {
+  animation: holoOrbitB 13s linear infinite;
+  will-change: transform;
+}
+
+@keyframes holoRayRise {
+  0% { transform: translate3d(0, 14px, 0) scaleY(0.6); opacity: 0; }
+  35% { opacity: 0.75; }
+  100% { transform: translate3d(0, -34px, 0) scaleY(1.1); opacity: 0; }
+}
+
+.holo-ray-rise {
+  animation: holoRayRise 3.2s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes holoBeamShimmer {
+  0%, 100% { opacity: 0.82; }
+  50% { opacity: 1; }
+}
+
+.holo-beam-shimmer {
+  animation: holoBeamShimmer 3.8s ease-in-out infinite;
+}
+
+/* Articulated Dr. Doom Mask mechanical plates */
+.doom-piece {
+  transition:
+    transform 680ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 540ms ease-out;
+  will-change: transform, opacity;
+}
+
+.doom-brow-open {
+  transform: translate3d(0, -68px, 0) scale(0.92);
+  opacity: 0;
+  transition-delay: 90ms;
+}
+
+.doom-nose-open {
+  transform: translate3d(0, -56px, 0) scale(0.88);
+  opacity: 0;
+  transition-delay: 60ms;
+}
+
+.doom-left-open {
+  transform: translate3d(-76px, -16px, 0) rotate(-14deg) scale(0.9);
+  opacity: 0;
+  transition-delay: 30ms;
+}
+
+.doom-right-open {
+  transform: translate3d(76px, -16px, 0) rotate(14deg) scale(0.9);
+  opacity: 0;
+  transition-delay: 30ms;
+}
+
+.doom-jaw-open {
+  transform: translate3d(0, 62px, 0) scale(0.94);
+  opacity: 0;
+  transition-delay: 0ms;
+}
+
+@keyframes doomEyePulse {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+
+.doom-eye-pulse {
+  animation: doomEyePulse 2.8s ease-in-out infinite;
+}
+
+@keyframes doomSheenSweep {
+  0%, 55% { transform: translate3d(-110px, 0, 0) skewX(-22deg); opacity: 0; }
+  62% { opacity: 0.75; }
+  80% { transform: translate3d(340px, 0, 0) skewX(-22deg); opacity: 0; }
+  100% { transform: translate3d(340px, 0, 0) skewX(-22deg); opacity: 0; }
+}
+
+.doom-sheen-sweep {
+  animation: doomSheenSweep 5.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes doomSeamFlash {
+  0% { opacity: 0; transform: scaleY(0.15); transform-origin: 180px 182px; }
+  30% { opacity: 1; transform: scaleY(1); transform-origin: 180px 182px; }
+  100% { opacity: 0; transform: scaleY(1.08); transform-origin: 180px 182px; }
+}
+
+.doom-seam-flash {
+  animation: doomSeamFlash 650ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Global Stark Arc-Pulse tap/click ripple */
+.tap-pulse {
+  position: fixed;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transform: translate3d(-50%, -50%, 0);
+}
+
+.tap-pulse-ring {
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--pulse-color, #E2AF56);
+  opacity: 0;
+  animation: tapRingExpand 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.tap-pulse-strong .tap-pulse-ring {
+  left: -30px;
+  top: -30px;
+  width: 60px;
+  height: 60px;
+  border-width: 2px;
+}
+
+.tap-pulse-core {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: var(--pulse-color, #E2AF56);
+  opacity: 0;
+  animation: tapCoreFlash 320ms ease-out forwards;
+}
+
+@keyframes tapRingExpand {
+  0% { transform: scale(0.22); opacity: 0.9; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+
+@keyframes tapCoreFlash {
+  0% { transform: scale(0.6); opacity: 0.95; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+/* Primary gold button metallic sheen on hover/tap */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.42) 50%, transparent 75%);
+  transform: translate3d(-120%, 0, 0);
+  pointer-events: none;
+}
+
+.btn-sheen:hover::after,
+.btn-sheen:active::after {
+  transform: translate3d(120%, 0, 0);
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Mobile drawer crisp reveal */
+@keyframes mobileMenuEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.mobile-menu-enter {
+  animation: mobileMenuEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Hologram tap-charge burst ring */
+@keyframes holoChargeBurst {
+  0% { transform: scale(0.82); opacity: 0.9; }
+  100% { transform: scale(1.38); opacity: 0; }
+}
+
+.holo-charge-burst {
+  animation: holoChargeBurst 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Doom mask unlatch shockwave ring */
+@keyframes doomShockwave {
+  0% { transform: scale(0.55); opacity: 0.9; }
+  100% { transform: scale(1.42); opacity: 0; }
+}
+
+.doom-shockwave {
+  animation: doomShockwave 680ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Snappy GPU-composited section reveal */
+.scroll-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.scroll-reveal.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Movie-matched Stark Expo blueprint drafting grid with subtle crosshair ticks */
+.stark-blueprint-grid {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpath d='M96 0H0V96' fill='none' stroke='rgba(200,220,232,0.06)' stroke-width='0.8'/%3E%3Cpath d='M24 0V96M48 0V96M72 0V96M0 24H96M0 48H96M0 72H96' fill='none' stroke='rgba(200,220,232,0.025)' stroke-width='0.5'/%3E%3Cpath d='M48 43V53M43 48H53' fill='none' stroke='rgba(226,175,86,0.22)' stroke-width='0.9'/%3E%3Ccircle cx='0' cy='0' r='1.3' fill='rgba(200,220,232,0.22)'/%3E%3C/svg%3E");
+  background-size: 96px 96px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -213,8 +529,35 @@
   .hud-spin-mid,
   .border-beam-spinner,
   .testimonial-track,
-  .panel-enter {
+  .panel-enter,
+  .holo-float,
+  .holo-scan-line,
+  .holo-glass-sweep,
+  .holo-orbit-a,
+  .holo-orbit-b,
+  .holo-ray-rise,
+  .holo-beam-shimmer,
+  .doom-eye-pulse,
+  .doom-sheen-sweep,
+  .doom-seam-flash,
+  .mobile-menu-enter,
+  .holo-charge-burst,
+  .doom-shockwave {
     animation: none;
+  }
+  .scroll-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .doom-piece {
+    transition: opacity 200ms ease;
+  }
+  .tap-pulse {
+    display: none;
+  }
+  .btn-sheen::after {
+    display: none;
   }
   .text-metallic-sweep {
     color: #F4F4F5;

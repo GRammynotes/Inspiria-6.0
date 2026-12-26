@@ -59,6 +59,7 @@ export function SuitUpStoryStage({
   const opticsBarRef = useRef<HTMLDivElement>(null);
   const opticsStatusRef = useRef<HTMLSpanElement>(null);
 
+  const triggerPulseRef = useRef<((x: number, y: number) => void) | null>(null);
   const [imgError, setImgError] = useState(false);
 
   const jumpToProgress = (targetRatio: number) => {
@@ -147,12 +148,12 @@ export function SuitUpStoryStage({
       const rect = container.getBoundingClientRect();
       const maxScroll = Math.max(container.offsetHeight - window.innerHeight, 1);
       targetP = clamp(-rect.top / maxScroll, 0, 1);
-      smoothP = prefersReduced ? targetP : smoothP + (targetP - smoothP) * 0.14;
+      smoothP = prefersReduced ? targetP : smoothP + (targetP - smoothP) * 0.24;
 
       const p = smoothP;
       const cx = width / 2;
       const cy = height / 2;
-      const unit = Math.min(width, height) * 0.4;
+      const unit = Math.min(width * 0.44, height * 0.36);
 
       if (bgImgRef.current) {
         bgImgRef.current.style.transform = `scale(${(1 + p * 0.12).toFixed(3)})`;
@@ -398,10 +399,22 @@ export function SuitUpStoryStage({
     );
     observer.observe(container);
 
+    triggerPulseRef.current = (px: number, py: number) => {
+      if (prefersReduced) return;
+      shockwaveRadius = unitFromSize(width, height) * 0.14;
+      shockwaveAlpha = 0.72;
+      spawnBurst(px, py, 10);
+    };
+
+    function unitFromSize(w: number, h: number) {
+      return Math.min(w, h) * 0.4;
+    }
+
     rafId = window.requestAnimationFrame(renderFrame);
     window.addEventListener('resize', resize);
 
     return () => {
+      triggerPulseRef.current = null;
       observer.disconnect();
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
@@ -412,9 +425,17 @@ export function SuitUpStoryStage({
     <section
       id="hero"
       ref={containerRef}
-      className="relative h-[185vh] w-full bg-[#060709]"
+      className="relative h-[165vh] w-full bg-[#060709]"
     >
-      <div className="sticky top-0 h-screen w-full overflow-hidden">
+      <div
+        className="sticky top-0 h-screen w-full overflow-hidden"
+        onPointerDown={(e) => {
+          const target = e.target as HTMLElement | null;
+          if (target?.closest('button, a')) return;
+          const rect = e.currentTarget.getBoundingClientRect();
+          triggerPulseRef.current?.(e.clientX - rect.left, e.clientY - rect.top);
+        }}
+      >
         {!imgError ? (
           <img
             ref={bgImgRef}
@@ -425,7 +446,7 @@ export function SuitUpStoryStage({
             fetchPriority="high"
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-55 will-change-transform"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_40%] opacity-55 will-change-transform"
           />
         ) : (
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_48%,rgba(226,175,86,0.22),#060709_70%)]" />
@@ -569,7 +590,7 @@ export function SuitUpStoryStage({
           <h1
             className="font-display text-metallic-sweep mt-3 max-w-3xl font-bold tracking-[0.06em]"
             style={{
-              fontSize: 'clamp(2.55rem, 6.2vw, 4.9rem)',
+              fontSize: 'clamp(2.2rem, 8.5vw, 4.9rem)',
               lineHeight: 1.04,
               textWrap: 'balance',
             }}
@@ -580,7 +601,7 @@ export function SuitUpStoryStage({
             <button
               type="button"
               onClick={onOpenRegister}
-              className="group inline-flex h-11 items-center gap-2 rounded-lg bg-[#E2AF56] px-7 font-mono text-xs font-semibold tracking-[0.14em] text-[#060709] transition-colors hover:bg-[#F7D488] cursor-pointer"
+              className="btn-sheen group inline-flex h-11 items-center gap-2 rounded-lg bg-[#E2AF56] px-7 font-mono text-xs font-semibold tracking-[0.14em] text-[#060709] hover:bg-[#F7D488] active:bg-[#F7D488] cursor-pointer"
             >
               <span>REGISTER</span>
               <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -614,26 +635,26 @@ export function SuitUpStoryStage({
           <button
             type="button"
             onClick={onSkipToEvents}
-            className="mt-3 inline-flex h-11 items-center gap-2 rounded-lg bg-[#E2AF56] px-7 font-mono text-xs font-semibold tracking-[0.14em] text-[#060709] hover:bg-[#F7D488] cursor-pointer"
+            className="btn-sheen mt-3 inline-flex h-11 items-center gap-2 rounded-lg bg-[#E2AF56] px-7 font-mono text-xs font-semibold tracking-[0.14em] text-[#060709] hover:bg-[#F7D488] active:bg-[#F7D488] cursor-pointer"
           >
             <span>ENTER</span>
             <ArrowDown className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Chapter Scrubber */}
-        <div className="absolute inset-x-0 bottom-5 z-30 mx-auto flex max-w-md flex-col items-center gap-2 px-4">
+        {/* Chapter Scrubber with generous thumb tap targets */}
+        <div className="absolute inset-x-0 bottom-5 z-30 mx-auto flex max-w-md flex-col items-center gap-1 px-4">
           <div className="flex w-full items-center justify-between font-mono text-[11px] text-[#D4D4D8]">
-            <button type="button" onClick={() => jumpToProgress(0)} className="hover:text-[#E2AF56] cursor-pointer">
+            <button type="button" onClick={() => jumpToProgress(0)} className="rounded px-2 py-2 hover:text-[#E2AF56] active:bg-white/[0.08] active:text-[#E2AF56] cursor-pointer">
               I · Core
             </button>
-            <button type="button" onClick={() => jumpToProgress(0.49)} className="hover:text-[#E2AF56] cursor-pointer">
+            <button type="button" onClick={() => jumpToProgress(0.49)} className="rounded px-2 py-2 hover:text-[#E2AF56] active:bg-white/[0.08] active:text-[#E2AF56] cursor-pointer">
               II · Armor
             </button>
-            <button type="button" onClick={() => jumpToProgress(0.92)} className="hover:text-[#E2AF56] cursor-pointer">
+            <button type="button" onClick={() => jumpToProgress(0.92)} className="rounded px-2 py-2 hover:text-[#E2AF56] active:bg-white/[0.08] active:text-[#E2AF56] cursor-pointer">
               III · HUD
             </button>
-            <button type="button" onClick={onSkipToEvents} className="text-[#E2AF56] hover:text-[#F7D488] cursor-pointer">
+            <button type="button" onClick={onSkipToEvents} className="rounded px-2 py-2 text-[#E2AF56] hover:text-[#F7D488] active:bg-[#E2AF56]/15 cursor-pointer">
               Skip
             </button>
           </div>
