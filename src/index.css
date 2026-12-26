@@ -1,0 +1,245 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Chakra Petch", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+
+  --color-void: #060709;
+  --color-armor: #101116;
+  --color-gold: #E2AF56;
+  --color-gold-bright: #F7D488;
+  --color-crimson: #DC2626;
+  --color-holo: #C8DCE8;
+  --color-doom: #10B981;
+  --color-doom-deep: #065F46;
+}
+
+:root {
+  --bg-carbon: #060709;
+  --accent-copper: #E2AF56;
+  --accent-crimson: #B91C1C;
+  --accent-holo: #C8DCE8;
+  --accent-doom: #10B981;
+  --text-primary: #F4F4F5;
+  --text-secondary: #A1A1AA;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-carbon);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--bg-carbon);
+    color: var(--text-primary);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--accent-copper);
+    outline-offset: 2px;
+  }
+}
+
+/* Lightweight metallic dark armor surface (no expensive stacked backdrop-filter!) */
+.armor-panel {
+  background: linear-gradient(
+    160deg,
+    rgba(21, 23, 30, 0.94) 0%,
+    rgba(11, 12, 16, 0.96) 60%,
+    rgba(18, 13, 16, 0.94) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(200, 220, 232, 0.16),
+    0 12px 32px rgba(0, 0, 0, 0.42);
+}
+
+/* Single lightweight glass blur reserved strictly for fixed navbar / modal */
+.armor-glass-chrome {
+  background: rgba(12, 13, 18, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(200, 220, 232, 0.15);
+}
+
+.armor-chamfer {
+  clip-path: polygon(
+    14px 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    14px 100%,
+    0 calc(100% - 14px),
+    0 14px
+  );
+}
+
+.doom-panel {
+  background: linear-gradient(
+    165deg,
+    rgba(6, 38, 30, 0.85) 0%,
+    rgba(8, 11, 12, 0.96) 60%,
+    rgba(16, 18, 20, 0.94) 100%
+  );
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(16, 185, 129, 0.25),
+    0 16px 38px rgba(0, 0, 0, 0.5);
+}
+
+.holo-stage-ring {
+  transform: perspective(720px) rotateX(68deg);
+}
+
+/* Subtle metallic sheen (paused under reduced-motion) */
+@keyframes goldSweep {
+  0% {
+    background-position: 180% 50%;
+  }
+  100% {
+    background-position: -80% 50%;
+  }
+}
+
+.text-metallic-sweep {
+  background: linear-gradient(
+    108deg,
+    #F4F4F5 0%,
+    #F4F4F5 35%,
+    #FDE68A 47%,
+    #FFFFFF 50%,
+    #E2AF56 56%,
+    #C58C31 64%,
+    #F4F4F5 100%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: goldSweep 7s ease-in-out infinite;
+}
+
+@keyframes hudSpinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes hudSpinReverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+.hud-spin-slow {
+  animation: hudSpinSlow 42s linear infinite;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.hud-spin-mid {
+  animation: hudSpinReverse 26s linear infinite;
+  transform-origin: center;
+  will-change: transform;
+}
+
+@keyframes borderBeamRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.border-beam-spinner {
+  animation: borderBeamRotate 9s linear infinite;
+  will-change: transform;
+}
+
+@keyframes marqueeDrift {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+.testimonial-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeDrift 38s linear infinite;
+  will-change: transform;
+}
+
+.testimonial-track:hover,
+.testimonial-track:focus-within {
+  animation-play-state: paused;
+}
+
+@keyframes fadeInPanel {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.panel-enter {
+  animation: fadeInPanel 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Zero-DOM-node faint hex texture background */
+.nano-hex-bg {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='48' viewBox='0 0 56 48'%3E%3Cpolygon points='14,0 42,0 56,24 42,48 14,48 0,24' fill='none' stroke='rgba(200,220,232,0.055)' stroke-width='0.8'/%3E%3C/svg%3E");
+  background-size: 56px 48px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .text-metallic-sweep,
+  .hud-spin-slow,
+  .hud-spin-mid,
+  .border-beam-spinner,
+  .testimonial-track,
+  .panel-enter {
+    animation: none;
+  }
+  .text-metallic-sweep {
+    color: #F4F4F5;
+    background: none;
+  }
+  .testimonial-track {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #060709;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(226, 175, 86, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(16, 185, 129, 0.65);
+}

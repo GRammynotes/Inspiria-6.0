@@ -1,0 +1,6 @@
+{
+  "name": "Inspiria 6.0",
+  "description": "Annual techno-management symposium by TPC-PCE, Pillai College of Engineering, New Panvel. Explore sessions, speakers, gallery, and build your personal symposium pass.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
